@@ -1,0 +1,78 @@
+{
+  "name": "AI Video Production Pipeline (Sample)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ceo-trigger",
+        "options": {}
+      },
+      "id": "unique-id-trigger",
+      "name": "CEO Topic Input (Webhook)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4-turbo",
+        "options": {
+          "systemMessage": "Salin System Prompt dari file 'prompts/script-director.txt' di sini."
+        },
+        "prompt": "={{ $('CEO Topic Input (Webhook)').json.body }}"
+      },
+      "id": "unique-id-llm",
+      "name": "Divisi Riset & Naskah (LLM)",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "sendTo": "={{ $vars.ceo_email }}",
+        "subject": "={{ '[AI Studio] Video Siap Upload: ' + $json.video_title }}",
+        "text": "={{ 'Halo CEO,\n\nVideo telah selesai diproses.\n\nCaption:\n' + $json.social_caption + '\n\nHashtags:\n' + $json.hashtags.join(' ') }}",
+        "options": {}
+      },
+      "id": "unique-id-gmail",
+      "name": "Divisi Pengiriman (Gmail)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        180,
+        240
+      ]
+    }
+  ],
+  "connections": {
+    "CEO Topic Input (Webhook)": {
+      "main": [
+        [
+          {
+            "node": "Divisi Riset & Naskah (LLM)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Divisi Riset & Naskah (LLM)": {
+      "main": [
+        [
+          {
+            "node": "Divisi Pengiriman (Gmail)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
